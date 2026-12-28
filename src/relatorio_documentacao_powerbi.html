@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>DR3_TP3 — Análise de Vendas em Power BI</title>
+  <style>
+    :root {
+      --infnet-navy: #213664;
+      --infnet-dark: #173865;
+      --infnet-blue: #156EB7;
+      --infnet-gray: #5C5C61;
+      --infnet-soft: #D9E4F4;
+      --infnet-ice: #F4F7FC;
+      --good: #00875A;
+      --bad: #C92A2A;
+      --text: #202020;
+      --border: #CBD5E1;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm 14mm;
+      @bottom-left {
+        content: "@moraescodecase • Engenharia de Dados • DR3 — TP3 (Power BI)";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #5C5C61;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #213664;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: var(--text);
+      font-size: 9.4pt;
+      line-height: 1.5;
+      background: #FFFFFF;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ================= COVER ================= */
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      background: linear-gradient(155deg, #132240 0%, #213664 55%, #156EB7 100%);
+      color: var(--white);
+      padding: 21mm 19mm 19mm 19mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, #8FA7D6 0%, #156EB7 55%, #FFFFFF 100%);
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 12px 18px;
+      border-radius: 10px;
+    }
+
+    .cover-top img { height: 42px; }
+
+    .cover-badge {
+      background: #213664;
+      color: #FFFFFF;
+      font-size: 8.8pt;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .cover-main { margin-top: 6mm; }
+
+    .cover-kicker {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #C2CDE9;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .cover-title {
+      font-size: 26pt;
+      font-weight: 800;
+      line-height: 1.14;
+      margin-bottom: 12px;
+    }
+
+    .cover-sub {
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #E2E8F0;
+      max-width: 164mm;
+      margin-bottom: 18px;
+    }
+
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .rubric-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .rubric-card span {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #BAE6FD;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .rubric-card h3 {
+      font-size: 9.6pt;
+      margin: 2px 0 3px;
+      color: #FFFFFF;
+    }
+
+    .rubric-card p {
+      font-size: 8.2pt;
+      color: #DCE7F5;
+      line-height: 1.38;
+    }
+
+    .cover-student {
+      background: rgba(15, 23, 42, 0.44);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-left: 5px solid #C2CDE9;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px 22px;
+    }
+
+    .meta-lbl {
+      font-size: 7.4pt;
+      color: #C2CDE9;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .meta-val {
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* ================= SECTIONS ================= */
+    .page-break { page-break-before: always; break-before: page; }
+
+    .stage-banner {
+      background: var(--infnet-navy);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border-left: 5px solid var(--infnet-blue);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stage-banner h2 { font-size: 11pt; font-weight: 700; }
+    .stage-banner span { font-size: 7.8pt; color: #C2CDE9; font-weight: 600; text-transform: uppercase; }
+
+    .box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .box h3 {
+      font-size: 9.8pt;
+      color: var(--infnet-navy);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--infnet-soft);
+      padding-bottom: 4px;
+    }
+
+    .box p { margin-bottom: 6px; text-align: justify; }
+    .box p:last-child { margin-bottom: 0; }
+
+    table.info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.1pt;
+      margin-top: 5px;
+    }
+
+    table.info-table th {
+      background: var(--infnet-navy);
+      color: #FFFFFF;
+      padding: 5px 7px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    table.info-table td {
+      padding: 4.5px 7px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    table.info-table tr:nth-child(even) td { background: var(--infnet-ice); }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8pt;
+      background: #F1F5F9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0F172A;
+    }
+
+    .badge-new {
+      background: #D9E4F4;
+      color: #213664;
+      font-weight: 700;
+      font-size: 7pt;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-orig {
+      background: #E2E8F0;
+      color: #475569;
+      font-weight: 600;
+      font-size: 7pt;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .print-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .print-card img {
+      width: 100%;
+      display: block;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .print-cap {
+      background: var(--infnet-ice);
+      padding: 6px 10px;
+      font-size: 8.1pt;
+      color: var(--infnet-gray);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .print-cap strong { color: var(--infnet-navy); }
+
+    .kpi-summary {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 6px 0;
+    }
+
+    .kpi-mini {
+      border: 1px solid var(--infnet-soft);
+      border-top: 3px solid var(--infnet-blue);
+      border-radius: 6px;
+      padding: 7px 8px;
+      background: var(--infnet-ice);
+      text-align: center;
+    }
+
+    .kpi-mini .lbl { font-size: 7.3pt; color: var(--infnet-gray); font-weight: 600; }
+    .kpi-mini .val { font-size: 11.5pt; font-weight: 800; color: var(--infnet-navy); margin-top: 2px; }
+    .kpi-mini .val.good { color: var(--good); }
+    .kpi-mini .val.bad  { color: var(--bad); }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 6px 0;
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      background: #FFFFFF;
+      font-size: 7.7pt;
+    }
+
+    .swatch-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .callout {
+      background: var(--infnet-ice);
+      border-left: 4px solid var(--infnet-blue);
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 8.5pt;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PÁGINA 1: CAPA ==================== -->
+  <section class="cover">
+    <div class="cover-bar"></div>
+
+    <div class="cover-top">
+      <img src="../assets/logo_infnet_pbi.png" alt="Logo Oficial Instituto Infnet" />
+      <span class="cover-badge">DR3 &bull; TP3 &bull; Power BI</span>
+    </div>
+
+    <div class="cover-main">
+      <div class="cover-kicker">Visualização de Dados e Dashboards com Power BI</div>
+      <h1 class="cover-title">Análise de Vendas em Power BI:<br />Medidas DAX, Visuais, Interações e Identidade Infnet</h1>
+      <p class="cover-sub">
+        Documentação técnica completa da evolução do relatório <em>Power BI - Exercício 1 - Análise de Venda - @moraescodecase.pbix</em>, contemplando modelagem DAX com formatação condicional, gráficos analíticos integrados, filtros globais em todas as páginas, identidade visual do Instituto Infnet e evidências reais de execução.
+      </p>
+
+      <div class="rubric-grid">
+        <div class="rubric-card">
+          <span>Rubrica 1 &bull; Big Numbers &amp; DAX</span>
+          <h3>Visão Geral do Negócio</h3>
+          <p>5 cartões executivos (Quantidade, Valor de Venda, Valor Médio, Crescimento A.A. e % Margem) com formatação condicional dinâmica.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 2 &bull; Eixo Duplo</span>
+          <h3>Evolução Temporal</h3>
+          <p>Gráfico combinado de colunas e linhas exibindo Valor de Venda (eixo primário) e % Margem (eixo secundário) ao longo dos anos.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 3 &bull; Dispersão + Meta 20%</span>
+          <h3>Distribuição dos Itens</h3>
+          <p>Gráfico de dispersão (Qtd. Itens &times; % Margem) com linha constante tracejada vermelha destacando a meta de 20%.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 4 &bull; Participação do Total</span>
+          <h3>Composição por Categoria</h3>
+          <p>Gráfico de rosca evidenciando a participação percentual de cada categoria no faturamento total.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 5 &bull; Detalhamento</span>
+          <h3>Tabela Ordenada + Condicional</h3>
+          <p>Tabela de produtos com todas as 6 colunas ordenadas decrescentemente por Valor de Venda e % Margem colorida vs. Meta 20%.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 6 &bull; Cross-Filtering</span>
+          <h3>Interação entre Todos os Visuais</h3>
+          <p>32 interações configuradas como Filtro (<em>DataFilter</em>) para que todos os visuais filtrem uns aos outros sem destaque parcial.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 7 &bull; Escopo Global</span>
+          <h3>Filtros em Todas as Páginas</h3>
+          <p>Painel de filtros configurado com os 5 campos exigidos: Data, País, Categoria, Segmento e Fabricante.</p>
+        </div>
+        <div class="rubric-card">
+          <span>Rubrica 8 &bull; Design &amp; Marca</span>
+          <h3>Cabeçalho, Logo e Paleta Infnet</h3>
+          <p>Cabeçalho executivo com nome do relatório, logo oficial da Infnet, tema personalizado e espaçamento em grade limpa.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-student">
+      
+      <div>
+        <span class="meta-lbl">Arquivo PDF de Entrega</span>
+        <span class="meta-val">Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf</span>
+      </div>
+      <div>
+        <span class="meta-lbl">Arquivo Power BI (.pbix)</span>
+        <span class="meta-val">Power BI - Exercício 1 - Análise de Venda - @moraescodecase.pbix</span>
+      </div>
+      <div>
+        <span class="meta-lbl">Área / Ferramenta</span>
+        <span class="meta-val">Engenharia de Dados &bull; Power BI Desktop 2.160</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PÁGINA 2: DOWNLOAD, RENOMEAÇÃO E MEDIDAS DAX ==================== -->
+  <div class="stage-banner">
+    <h2>Etapa 1 &mdash; Download, Renomeação, Modelo Base e Medidas DAX</h2>
+    <span>Rubrica 1</span>
+  </div>
+
+  <div class="box">
+    <h3>1.1 Download, Renomeação e Estado Original do Relatório</h3>
+    <p>
+      O arquivo base <code>Power BI - Exercício 1 - Análise de Vendas.zip</code> foi extraído na pasta <code>c:\VDDPBI\VDDPBI-TP3</code> e renomeado para <strong><code>Power BI - Exercício 1 - Análise de Venda - @moraescodecase.pbix</code></strong>. Na inspeção inicial, a aba <code>V1</code> continha apenas 4 visuais básicos (colunas, radar customizado, matriz e segmentação de data), sem identidade visual corporativa, sem cartões executivos e sem as análises de margem e distribuição solicitadas.
+    </p>
+  </div>
+
+  <div class="print-card">
+    <img src="../prints/01_relatorio_original_v1.jpg" alt="Print do relatório original V1 antes da evolução" />
+    <div class="print-cap">
+      <strong>Print 1 &mdash; Estado Inicial do Relatório (<code>V1</code> antes das alterações):</strong>
+      <span>Layout original com 4 visuais sem big numbers, sem formatação condicional e sem tema Infnet.</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>1.2 Medidas DAX Utilizadas e Criadas na Tabela <code>Métricas</code></h3>
+    <p>
+      O modelo tabular (<em>Compatibility Level 1606</em>) relaciona a tabela fato <code>Vendas</code> às dimensões <code>Produtos</code>, <code>Fabricante</code>, <code>Localizacao</code> e <code>Dimensão Data</code>. Além das 12 medidas pré-existentes, foram criadas <strong>4 novas medidas DAX</strong> para o cálculo do Valor Médio e para governar dinamicamente as regras de formatação condicional:
+    </p>
+    <table class="info-table">
+      <thead>
+        <tr><th>Medida DAX</th><th>Expressão</th><th>Formato / Função</th><th>Origem</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>b. Quantidade de Itens</code></td><td><code>SUM(Vendas[Unidades])</code></td><td><code>#,0</code></td><td><span class="badge-orig">Base</span></td></tr>
+        <tr><td><code>a. Valor de Venda</code></td><td><code>SUM(Vendas[Valor de Venda])</code></td><td><code>#,0.00</code></td><td><span class="badge-orig">Base</span></td></tr>
+        <tr><td><code>m. Valor Médio</code></td><td><code>DIVIDE([a. Valor de Venda], [b. Quantidade de Itens], 0)</code></td><td><code>#,0.00</code></td><td><span class="badge-new">Nova</span></td></tr>
+        <tr><td><code>i. Crescimento de Venda A.A.</code></td><td><code>DIVIDE([a. Valor de Venda], [g. Valor de Venda A.A.], 1) - 1</code></td><td><code>#,0.00%</code></td><td><span class="badge-orig">Base</span></td></tr>
+        <tr><td><code>k. Margem</code></td><td><code>DIVIDE(([a. Valor de Venda] - [j. Custo de Venda]), [a. Valor de Venda], 0)</code></td><td><code>#,0.00%</code></td><td><span class="badge-orig">Base</span></td></tr>
+        <tr><td><code>l. Meta de Margem</code></td><td><code>0.2</code></td><td><code>20,00%</code></td><td><span class="badge-orig">Base</span></td></tr>
+        <tr><td><code>n. Cor Crescimento A.A.</code></td><td><code>IF([i. Crescimento de Venda A.A.] &gt;= 0, "#00875A", "#C92A2A")</code></td><td>Verde (&ge;0) / Vermelho (&lt;0)</td><td><span class="badge-new">Nova</span></td></tr>
+        <tr><td><code>o. Cor Margem vs Meta</code></td><td><code>IF([k. Margem] &gt;= [l. Meta de Margem], "#00875A", "#C92A2A")</code></td><td>Texto Verde (&ge;20%) / Vermelho (&lt;20%)</td><td><span class="badge-new">Nova</span></td></tr>
+        <tr><td><code>p. Cor Fundo Margem</code></td><td><code>IF([k. Margem] &gt;= [l. Meta de Margem], "#E6F4EA", "#FCE8E6")</code></td><td>Fundo Suave Verde / Vermelho</td><td><span class="badge-new">Nova</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="kpi-summary">
+      <div class="kpi-mini"><div class="lbl">Qtd. de Itens (Geral)</div><div class="val">122.051</div></div>
+      <div class="kpi-mini"><div class="lbl">Valor de Venda (Geral)</div><div class="val">5,88 Mi</div></div>
+      <div class="kpi-mini"><div class="lbl">Valor Médio (Geral)</div><div class="val">48,21</div></div>
+      <div class="kpi-mini"><div class="lbl">Crescimento A.A. (Geral)</div><div class="val good">+0,48%</div></div>
+      <div class="kpi-mini"><div class="lbl">% Margem (Meta 20%)</div><div class="val bad">12,91%</div></div>
+    </div>
+  </div>
+
+  <!-- ==================== PÁGINA 3: CONSTRUÇÃO DOS VISUAIS, INTERAÇÕES, FILTROS E PALETA ==================== -->
+  <div class="stage-banner page-break">
+    <h2>Etapa 2 &mdash; Arquitetura de Visuais, Interações, Filtros e Paleta Infnet</h2>
+    <span>Rubricas 2 a 8</span>
+  </div>
+
+  <div class="two-col">
+    <div class="box">
+      <h3>2.1 Evolução Temporal, Distribuição e Composição</h3>
+      <p>
+        <strong>Evolução Temporal (Eixo Duplo):</strong> visual <code>lineClusteredColumnComboChart</code> com <code>Dimensão Data[Ano]</code> no eixo X, colunas em azul-marinho (<code>#213664</code>) para <code>a. Valor de Venda</code> e linha com marcadores em azul Infnet (<code>#156EB7</code>) no eixo secundário para <code>k. Margem</code>.
+      </p>
+      <p>
+        <strong>Distribuição dos Itens:</strong> visual <code>scatterChart</code> plotando os 1.171 produtos (<code>Produtos[Produto]</code>) agrupados por <code>Produtos[Categorias]</code>, com <code>b. Quantidade de Itens</code> no eixo X e <code>k. Margem</code> no eixo Y, incluindo linha constante <code>y1AxisReferenceLine</code> tracejada vermelha em <strong>0,20 (Meta 20%)</strong> — evidenciando 207 produtos acima da meta e 964 abaixo.
+      </p>
+      <p>
+        <strong>Composição do Total:</strong> visual <code>donutChart</code> exibindo a participação das categorias no faturamento: Social (84,0%), Infantil (11,8%), Mix (2,9%) e Íntima (1,3%).
+      </p>
+    </div>
+
+    <div class="box">
+      <h3>2.2 Tabela Detalhada, Interações e Filtros Globais</h3>
+      <p>
+        <strong>Detalhamento (<code>tableEx</code>):</strong> exibe as 6 colunas obrigatórias (<em>Nome do Produto</em>, <em>Categoria do Produto</em>, <em>Segmento do Produto</em>, <em>Qtd. Itens Vendidos</em>, <em>Valor de Venda</em> e <em>% Margem</em>), ordenada de forma decrescente por <code>Valor de Venda</code> e com formatação condicional de texto e fundo na coluna <code>% Margem</code> comparada à meta de 20%.
+      </p>
+      <p>
+        <strong>Interação entre Visuais:</strong> configuradas <strong>32 interações explícitas</strong> do tipo <code>DataFilter</code> entre os visuais interativos e todos os demais componentes da página, garantindo que seleções em qualquer gráfico filtrem os cartões, gráficos e tabela simultaneamente.
+      </p>
+      <p>
+        <strong>Filtros Globais:</strong> adicionados no bloco <em>Filtros em todas as páginas</em> os 5 campos solicitados: <code>Data</code>, <code>País</code>, <code>Categoria</code>, <code>Segmento</code> e <code>Fabricante</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>2.3 Cabeçalho Executivo, Logo Oficial e Paleta de Cores da Infnet</h3>
+    <p>
+      Foi criado um cabeçalho institucional contendo o retângulo delimitador com borda em azul Infnet, a <strong>logo oficial do Instituto Infnet</strong> (<code>logo_infnet_pbi.png</code> em <code>RegisteredResources</code>) e o título <em>"Análise de Vendas — Visão Executiva"</em>. Todos os visuais utilizam o tema customizado <code>Tema_Infnet.json</code> com espaçamento em grade de 14 px em tela <code>1280&times;720</code>:
+    </p>
+    <div class="palette-grid">
+      <div class="swatch"><div class="swatch-box" style="background:#213664;"></div><div><strong>#213664</strong><br />Azul Marinho</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#156EB7;"></div><div><strong>#156EB7</strong><br />Azul Infnet</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#5E87C5;"></div><div><strong>#5E87C5</strong><br />Azul Médio</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#8FA7D6;"></div><div><strong>#8FA7D6</strong><br />Azul Claro</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#5C5C61;"></div><div><strong>#5C5C61</strong><br />Cinza Grafite</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#D9E4F4;"></div><div><strong>#D9E4F4</strong><br />Bordas / Totais</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#F4F7FC;"></div><div><strong>#F4F7FC</strong><br />Fundo / Zebra</div></div>
+      <div class="swatch"><div class="swatch-box" style="background:#00875A;"></div><div><strong>#00875A / #C92A2A</strong><br />Condicional</div></div>
+    </div>
+    <div class="callout">
+      <strong>Validação do Modelo ao Vivo:</strong> Todas as 16 medidas DAX, expressões condicionais, agrupamentos por categoria e ordenação decrescente foram verificadas diretamente no motor tabular do Power BI Desktop 2.160 via ADOMD/TOM e testadas interativamente na interface.
+    </div>
+  </div>
+
+  <!-- ==================== PÁGINA 4: EVIDÊNCIA FINAL 1 — RELATÓRIO NO POWER BI (INTERAÇÃO POR ANO) ==================== -->
+  <div class="stage-banner page-break">
+    <h2>Etapa 3 &mdash; Relatório Final Funcionando no Power BI Desktop (Visão &amp; Interação Temporal)</h2>
+    <span>Evidência Real 1 &bull; Todas as Rubricas</span>
+  </div>
+
+  <div class="print-card">
+    <img src="../prints/02_relatorio_evoluido_filtro_ano2015.jpg" alt="Relatório evoluído no Power BI Desktop com clique no ano 2015 filtrando todos os visuais" />
+    <div class="print-cap">
+      <strong>Print 2 &mdash; Relatório Final Funcionando no Power BI Desktop (Seleção interativa do ano 2015):</strong>
+      <span>Observa-se o cabeçalho com logo Infnet, os 5 Big Numbers atualizados (<code>78,320</code> itens, <code>3.63 Mi</code>, <code>46.39</code>, <code>11,638.27%</code> verde, <code>10.34%</code> vermelho), o gráfico de eixo duplo, a dispersão com linha constante vermelha da Meta 20%, a rosca por categoria e a tabela ordenada decrescentemente por Valor de Venda (▼) com formatação condicional verde/vermelha na coluna <code>% Margem</code>.</span>
+    </div>
+  </div>
+
+  <!-- ==================== PÁGINA 5: EVIDÊNCIA FINAL 2 — INTERAÇÃO POR CATEGORIA + 5 FILTROS GLOBAIS ==================== -->
+  <div class="stage-banner page-break">
+    <h2>Etapa 4 &mdash; Prova de Interação entre Visuais e Bloco de Filtros em Todas as Páginas</h2>
+    <span>Evidência Real 2 &bull; Rubricas 6, 7 e 8</span>
+  </div>
+
+  <div class="print-card">
+    <img src="../prints/03_relatorio_evoluido_filtro_infantil_filtros_globais.jpg" alt="Relatório no Power BI Desktop com categoria Infantil selecionada e painel Filtros em todas as páginas expandido" />
+    <div class="print-cap">
+      <strong>Print 3 &mdash; Interação Cruzada (Categoria <em>Infantil</em>) e Aba <em>Filtros em todas as páginas</em>:</strong>
+      <span>Ao selecionar <em>Infantil</em> no gráfico de rosca, todos os demais visuais (5 Big Numbers: <code>33,132</code> itens, <code>693.92 Mil</code>, <code>20.94</code>, <code>0.00%</code>, <code>-19.37%</code>; evolução temporal; dispersão com linha de meta 20%; e tabela detalhada ordenada por Valor de Venda ▼ com condicional verde &ge;20% / vermelho &lt;20%) são filtrados simultaneamente. À direita, o bloco <strong>Filtros em todas as páginas</strong> exibe integralmente os 5 campos exigidos: <code>Categoria</code>, <code>Data</code>, <code>Fabricante</code>, <code>País</code> e <code>Segmento</code>.</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>Checklist Final de Conformidade com Todas as Rubricas</h3>
+    <table class="info-table">
+      <thead>
+        <tr><th>Critério da Rubrica</th><th>Implementação Verificada</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Medidas DAX + Big Numbers com formatação condicional</td><td>5 cartões criados; medidas <code>m. Valor Médio</code>, <code>n. Cor Crescimento A.A.</code> e <code>o. Cor Margem vs Meta</code> aplicadas</td><td>Atendido</td></tr>
+        <tr><td>Gráfico de evolução temporal com eixo duplo</td><td><code>lineClusteredColumnComboChart</code> (Valor de Venda em colunas + % Margem em linha no eixo secundário)</td><td>Atendido</td></tr>
+        <tr><td>Distribuição Qtd. Itens &times; % Margem + linha meta 20%</td><td><code>scatterChart</code> com <code>y1AxisReferenceLine</code> em <code>0.20</code> (Meta 20%) tracejada vermelha</td><td>Atendido</td></tr>
+        <tr><td>Composição/participação do total por categoria</td><td><code>donutChart</code> exibindo participação percentual por <code>Produtos[Categorias]</code></td><td>Atendido</td></tr>
+        <tr><td>Tabela detalhada ordenada com formatação condicional</td><td>6 colunas exigidas, ordenada decrescentemente por <code>Valor de Venda</code>, condicional verde/vermelho em <code>% Margem</code></td><td>Atendido</td></tr>
+        <tr><td>Interação entre todos os visuais</td><td>32 interações configuradas como <code>DataFilter</code> (todos os visuais filtram uns aos outros)</td><td>Atendido</td></tr>
+        <tr><td>Campos no bloco "Filtros em todas as páginas"</td><td><code>Data</code>, <code>País</code>, <code>Categoria</code>, <code>Segmento</code> e <code>Fabricante</code> presentes em <code>report.json</code></td><td>Atendido</td></tr>
+        <tr><td>Cabeçalho, logo Infnet, paleta e espaçamento</td><td>Logo oficial da Infnet, título executivo, tema <code>Tema_Infnet.json</code> e grade com margens uniformes</td><td>Atendido</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

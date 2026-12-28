@@ -1,0 +1,19 @@
+﻿{
+    "background":  "#FFFFFF",
+    "good":  "#00875A",
+    "bad":  "#C92A2A",
+    "foreground":  "#213664",
+    "dataColors":  [
+                       "#213664",
+                       "#156EB7",
+                       "#5E87C5",
+                       "#8FA7D6",
+                       "#5C5C61",
+                       "#173865",
+                       "#C2CDE9",
+                       "#3B82C4"
+                   ],
+    "name":  "Tema Instituto Infnet",
+    "neutral":  "#5C5C61",
+    "tableAccent":  "#156EB7"
+}
