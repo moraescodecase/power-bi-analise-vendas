@@ -1,145 +1,120 @@
-# Dashboard Executivo de Análise de Vendas no Power BI: Medidas DAX, Formatação Semafórica, Tema JSON e Arquitetura de Interações
+# Painel de vendas e margem no Power BI: antes e depois
 
-![Power BI](https://img.shields.io/badge/Microsoft_Power_BI-Desktop_(PBIR)-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
-![DAX](https://img.shields.io/badge/DAX-Medidas_%26_Sem%C3%A1foros_Din%C3%A2micos-0F766E?style=for-the-badge)
-![UX/UI](https://img.shields.io/badge/BI_UX-Cross--Filtering_%26_Tema_JSON-2563EB?style=for-the-badge)
+![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-F2C811?logo=powerbi&logoColor=black)
+![DAX](https://img.shields.io/badge/DAX-medidas-0F766E)
+![Design](https://img.shields.io/badge/Design-tema%20JSON-2563EB)
 
-> Refatoração completa de um relatório legado de **Análise de Vendas no Microsoft Power BI Desktop (`.pbix`)**, transformando visuais desconexos em um **painel executivo de alta densidade informacional**, com novas medidas **DAX**, formatação condicional semafórica dinâmica contra metas de margem e crescimento anual (*YoY*), tema JSON padronizado, interações cruzadas (*Cross-Filtering*) e governança de filtros globais.
+Redesenho de um relatório de vendas no **Power BI**. O original mostrava totais; o novo mostra se cada categoria, fabricante e produto atinge a meta de margem de 20%.
 
----
+Desenvolvido na graduação em Engenharia de Dados da faculdade **Infnet**.
 
-## Arquivos Essenciais do Projeto
+![Painel depois do redesenho](docs/painel_depois.png)
 
-O projeto é o arquivo `.pbix` em `reports/`. Os arquivos `.html` em `src/` são apenas a fonte da documentação em PDF. Os scripts de `src/` foram escritos para a estrutura de pastas original e devem ser executados a partir da raiz do repositório, ajustando os caminhos se necessário.
+| 122.051 | 5,88 milhões | 12,9% | 317 de 634 |
+|:---:|:---:|:---:|:---:|
+| itens vendidos | em vendas | margem (meta: 20%) | produtos com prejuízo |
 
-| Arquivo | O que é |
-| :--- | :--- |
-| [`reports/Analise_de_Vendas.pbix`](reports/Analise_de_Vendas.pbix) | **Dashboard final**: abre direto no Power BI Desktop, com modelo, medidas DAX e visuais. |
-| [`original/Analise_de_Vendas_Original.pbix`](original/Analise_de_Vendas_Original.pbix) | Relatório de partida, para comparar o antes e o depois. |
-| [`original/layout_original.json e diagram_original.json`](original/layout_original.json) | Layout e diagrama do modelo do relatório original, extraídos do `.pbix`. |
-| [`theme/Tema_Corporativo.json`](theme/Tema_Corporativo.json) | Tema de cores e tipografia importado no Power BI. |
-| [`src/construir_layout_pbix.ps1 e src/construir_pbir.ps1`](src/construir_layout_pbix.ps1) | Scripts que montam o layout dos visuais do relatório evoluído. |
-| [`src/layout_gerado.json`](src/layout_gerado.json) | Layout dos visuais gerado por esses scripts. |
-| [`docs/Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf`](docs/Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf) | Documentação completa: medidas DAX, escolha dos visuais, interações e filtros. |
+## Problema de negócio
 
----
+Quem gerencia vendas precisa saber, em poucos segundos:
 
-## Sumário
+- As vendas dão a margem esperada?
+- Quais categorias e fabricantes puxam o resultado para baixo?
+- Quais produtos precisam de atenção?
 
-1. [Problema de Negócio e Diagnóstico Antes vs. Depois](#1-problema-de-negócio-e-diagnóstico-antes-vs-depois)
-2. [Engenharia DAX e Arquitetura Visual (Didático)](#2-engenharia-dax-e-arquitetura-visual-didático)
-3. [Comparativo Visual: Relatório Legado vs. Painel Evoluído](#3-comparativo-visual-relatório-legado-vs-painel-evoluído)
-4. [Estrutura do Repositório](#4-estrutura-do-repositório)
-5. [Como Abrir e Explorar o Projeto](#5-como-abrir-e-explorar-o-projeto)
-6. [Documentação Técnica Anexa (PDF)](#6-documentação-técnica-anexa-pdf)
-7. [Competências Demonstradas](#7-competências-demonstradas)
+## Antes e depois
 
----
+![Relatório original](docs/painel_antes.png)
 
-## 1. Problema de Negócio e Diagnóstico Antes vs. Depois
+| | Antes | Depois |
+|---|---|---|
+| **Indicadores principais** | Só na linha de total da tabela | Cinco cartões no topo |
+| **Margem** | Não aparecia | Comparada à meta, com cor verde ou vermelha |
+| **Fabricantes** | Gráfico de radar, difícil de comparar | Filtro em todas as páginas |
+| **Evolução** | Tabela por ano | Gráfico de vendas e margem |
+| **Produtos** | Não apareciam | Tabela ordenada por venda |
 
-Gestores comerciais precisam bater o olho em um painel de vendas e identificar em segundos: **faturamento acumulado, volume vendido, ticket médio, crescimento ano contra ano (YoY), aderência à meta de margem, sazonalidade mensal, mix por categoria e quais produtos puxam ou destroem a rentabilidade**.
+## Principais resultados
 
-O arquivo original ([`original/Analise_de_Vendas_Original.pbix`](original/Analise_de_Vendas_Original.pbix)) apresentava limitações comuns em relatórios iniciais: ausência de hierarquia visual clara (padrão de leitura em Z), falta de medida de ticket médio por item, ausência de sinalização visual imediata para desvios de meta de margem e uso de *cross-highlighting* padrão que dificultava a leitura proporcional em séries temporais.
+### Só a categoria Social passa da meta
 
-O relatório evoluído ([`reports/Analise_de_Vendas.pbix`](reports/Analise_de_Vendas.pbix)) redesenha toda a experiência analítica seguindo padrões corporativos de UX para BI.
+Ela responde por 84% das vendas, com margem de 20,5%. As outras três são vendidas abaixo do custo.
 
----
+![Margem por categoria](docs/margem_categoria.png)
 
-## 2. Engenharia DAX e Arquitetura Visual (Didático)
+### Um fabricante sustenta o resultado
+
+A FashionStore tem metade das vendas e margem de 36,1%. Florenza, AlecrimStore e Aliqui dão prejuízo.
+
+![Margem por fabricante](docs/margem_fabricante.png)
+
+### Metade dos produtos dá prejuízo
+
+São 317 produtos vendidos abaixo do custo. Juntos, eles consomem 820 mil de margem, mais do que o lucro total de 760 mil.
+
+![Produtos por faixa de margem](docs/produtos_margem.png)
+
+## Como foi feito
 
 ```mermaid
-flowchart TD
-    MODEL[("Modelo Semântico Power BI<br/>Fato Vendas + Dimensões + Tabela Métricas")]
-    DAX1["m. Valor Médio<br/>DIVIDE([Valor de Venda], [Quantidade de Itens], 0)"]
-    DAX2["n. Cor Crescimento A.A.<br/>Semáforo Dinâmico YoY (#00875A / #C92A2A)"]
-    DAX3["o. Cor Margem vs Meta & p. Cor Fundo Margem<br/>Contraste Acessível Texto + Célula"]
-    THEME["Tema_Corporativo.json<br/>Paleta Institucional, Tipografia e Bordas"]
-    UX["Arquitetura Visual em Z + Cross-Filtering Total<br/>KPI Cards → Série Temporal / Histograma / Donut → Matriz Ordenada"]
-
-    MODEL --> DAX1 & DAX2 & DAX3
-    DAX1 & DAX2 & DAX3 --> UX
-    THEME --> UX
+flowchart LR
+    A[Relatório original] --> B[Novas medidas DAX]
+    A --> C[Tema de cores]
+    B --> D[Novo layout]
+    C --> D
+    D --> E[Filtros entre<br/>os visuais]
+    E --> F[Painel final]
 ```
 
-### 2.1. Medidas DAX Criadas na Tabela Dedicada `Métricas`
+**Medidas criadas:**
 
-| Medida DAX | Expressão | Papel Técnico e Analítico |
-| :--- | :--- | :--- |
-| **`m. Valor Médio`** | `DIVIDE([a. Valor de Venda], [b. Quantidade de Itens], 0)` | Calcula o preço/valor médio por unidade vendida tratando divisão por zero de forma nativa no motor VertiPaq (superior a `IF(denom=0, ...)` por evitar dupla avaliação de subárvore). |
-| **`n. Cor Crescimento A.A.`** | `IF([i. Crescimento de Venda A.A.] >= 0, "#00875A", "#C92A2A")` | Retorna código hexadecimal dinâmico (*Field Value Formatting*) para destacar instantaneamente expansão (`verde escuro`) ou retração (`vermelho escuro`) anual. |
-| **`o. Cor Margem vs Meta`** | `IF([k. Margem] >= [l. Meta de Margem], "#00875A", "#C92A2A")` | Cor semafórica de primeiro plano para comparação direta entre margem realizada e meta estipulada. |
-| **`p. Cor Fundo Margem`** | `IF([k. Margem] >= [l. Meta de Margem], "#E6F4EA", "#FCE8E6")` | Cor suave pastel para o fundo da célula na tabela detalhada, preservando legibilidade máxima sem poluição visual. |
+| Medida | Para que serve |
+|---|---|
+| `m. Valor Médio` | Valor médio por item, com `DIVIDE` para evitar erro de divisão por zero |
+| `n. Cor Crescimento A.A.` | Verde quando a venda cresce sobre o ano anterior, vermelho quando cai |
+| `o. Cor Margem vs Meta` | Cor do texto conforme a meta de margem |
+| `p. Cor Fundo Margem` | Cor de fundo da célula na tabela de produtos |
 
-### 2.2. *Cross-Filtering* vs. *Cross-Highlighting* e Filtros Globais
-- **Por que alterar interações para *Cross-Filter*?** No comportamento padrão do Power BI (*Cross-Highlight*), clicar em uma categoria pequena (ex.: *Infantil*) mantém a escala total do eixo Y do gráfico geral e pinta apenas uma fatia minúscula na base das barras, tornando impossível enxergar a tendência sazonal daquela categoria. Ao configurar **filtragem cruzada real (*Cross-Filter*)** entre todos os visuais, os eixos reescalam dinamicamente para revelar a curva exata do segmento clicado.
-- **Bloco de Filtros em Todas as Páginas**: dimensões estratégicas de corte ficam padronizadas no painel *Filters on all pages*, garantindo persistência de contexto.
+**Filtrar em vez de destacar:** por padrão, clicar em uma categoria só realça uma parte das barras. O painel foi configurado para filtrar todos os visuais, e assim a escala se ajusta à seleção. Abaixo, o resultado do clique em Infantil:
 
----
+![Painel filtrado pela categoria Infantil](docs/painel_filtro_infantil.png)
 
-## 3. Comparativo Visual: Relatório Legado vs. Painel Evoluído
+## Limitações
 
-| Antes — Relatório Original (`v1`) | Depois — Painel Evoluído (Filtro Temporal: 2015) |
-| :---: | :---: |
-| ![Relatório Original](prints/01_relatorio_original_v1.jpg) | ![Painel Evoluído 2015](prints/02_relatorio_evoluido_filtro_ano2015.jpg) |
+- O volume é muito desigual: de 2001 a 2014 são cerca de 380 itens por ano, contra 78.320 em 2015. Por isso, o crescimento anual exibido em 2015 (mais de 11.000%) não tem leitura de negócio.
+- A base é de exercício e não informa a moeda.
+- A margem usa um custo fixo por produto para todos os anos.
 
-### Prova de Interação Cruzada entre Visuais e Painel de Filtros Globais (Categoria: Infantil)
-![Interação Categoria Infantil](prints/03_relatorio_evoluido_filtro_infantil_filtros_globais.jpg)
+## Estrutura do repositório
 
----
+| Pasta | Conteúdo |
+|---|---|
+| `reports/` | Painel final (`.pbix`) |
+| `original/` | Relatório de partida, para comparação |
+| `theme/` | Tema de cores em JSON |
+| `src/` | Scripts em PowerShell que montaram o layout |
+| `assets/` | Logotipo usado no cabeçalho |
+| `docs/` | Imagens deste README e o script que gera os gráficos |
 
-## 4. Estrutura do Repositório
+## Como abrir
 
-```text
-power-bi-analise-vendas/
-├── README.md                                                     # Documentação técnica, DAX e arquitetura UX
-├── assets/
-│   └── logo_infnet_pbi.png                                       # Ativo visual do cabeçalho executivo
-├── docs/
-│   └── Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf           # Relatório técnico completo com decisões de design e evidências
-├── original/
-│   ├── Analise_de_Vendas_Original.pbix                           # Arquivo .pbix legado original para comparação antes/depois
-│   ├── layout_original.json                                      # Layout dos visuais do relatório original
-│   └── diagram_original.json                                     # Diagrama do modelo do relatório original
-├── prints/                                                       # Capturas de tela comparativas e testes de interação cruzada
-├── reports/
-│   └── Analise_de_Vendas.pbix                                    # Dashboard executivo final evoluído no Power BI Desktop
-├── src/
-│   ├── construir_layout_pbix.ps1                                 # Monta o layout dos visuais do relatório evoluído
-│   ├── construir_pbir.ps1                                        # Gera as definições de página e visuais (formato PBIR)
-│   ├── layout_gerado.json                                        # Layout dos visuais gerado pelos scripts
-│   └── relatorio_documentacao_powerbi.html                       # Código-fonte HTML da documentação técnica
-└── theme/
-    └── Tema_Corporativo.json                                     # Tema JSON customizado importado no Power BI
+Abra `reports/Analise_de_Vendas.pbix` no Power BI Desktop. Os dados já estão no arquivo.
+
+Os scripts de `src/` registram como o layout foi montado e usam caminhos da máquina original.
+
+**Refazer os gráficos:** o script lê o próprio `.pbix`.
+
+```bash
+pip install -r docs/requirements.txt
+python docs/gerar_graficos.py
 ```
 
----
+## Outros projetos
 
-## 5. Como Abrir e Explorar o Projeto
+- [Competitividade no setor aéreo com Power BI e SSRS (ANAC, 2024)](https://github.com/moraescodecase/power-bi-ssrs-competitividade-aviacao)
+- [Relatório paginado de pedidos de venda (SSRS)](https://github.com/moraescodecase/ssrs-relatorio-pedidos-venda-adventureworks)
+- [Data Warehouse e BI de vendas de ponta a ponta (SSIS, SSAS e SSRS)](https://github.com/moraescodecase/ETL_AdventureWorks_DW)
 
-1. Instale o **Microsoft Power BI Desktop** (versão recente compatível com formato PBIR).
-2. Abra [`reports/Analise_de_Vendas.pbix`](reports/Analise_de_Vendas.pbix).
-3. Clique em qualquer ano na evolução temporal ou fatia de categoria para testar o redimensionamento dinâmico por *Cross-Filtering* e observe a formatação semafórica da tabela detalhada ordenada por Valor de Venda.
-4. Opcionalmente, abra [`original/Analise_de_Vendas_Original.pbix`](original/Analise_de_Vendas_Original.pbix) lado a lado para comparar a evolução estrutural.
+## Autor
 
----
-
-## 6. Documentação Técnica Anexa (PDF)
-
-- 📄 [**Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf**](docs/Documentacao_Tecnica_PowerBI_Analise_Vendas.pdf) — Documentação passo a passo das medidas DAX, escolhas de gráficos para evolução/distribuição/composição, matriz de interações e paleta cromática.
-
----
-
-## 7. Competências Demonstradas
-
-- Desenvolvimento de medidas **DAX** e formatação condicional baseada em expressões (*Field Value*).
-- Arquitetura de **UX/UI para Dashboards Executivos** (hierarquia em Z, temas JSON corporativos, *Cross-Filtering* e governança do painel de filtros).
-- Refatoração orientada a negócios de relatórios legados no **Power BI Desktop**.
-
----
-
-### Contexto Acadêmico e Autoria
-
-Projeto desenvolvido na graduação em **Engenharia de Dados — Instituto Infnet** (disciplina de *Visualização de Dados e Dashboards com Power BI*).
-
-- **Autor:** [@moraescodecase](https://github.com/moraescodecase)
+João Paulo Moraes, [@moraescodecase](https://github.com/moraescodecase)
